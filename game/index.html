@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Light Ledger — a dawn-to-dusk fishing day</title>
+<meta name="description" content="Cast at first light, fight the tension, fill the creel, and close the day in the ledger.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <section id="lake-wrap" aria-label="The lake">
+    <canvas id="lake" width="880" height="600"></canvas>
+
+    <div id="overlay-title" class="overlay">
+      <div class="panel title-panel">
+        <p class="kicker">A quiet lake · one day at a time</p>
+        <h1>First Light<br>Ledger</h1>
+        <p class="lede">Cast at dawn, land what bites without snapping the line,
+          fill the creel, then sell the day at the dock shop and write it down.</p>
+        <div class="controls-grid">
+          <span><kbd>Hold Space</kbd> charge &amp; cast</span>
+          <span><kbd>A</kbd><kbd>D</kbd> / mouse aim</span>
+          <span><kbd>Space</kbd> set the hook on the bite</span>
+          <span><kbd>Hold</kbd> reel · <kbd>release</kbd> give line</span>
+          <span><kbd>L</kbd> ledger &amp; shop</span>
+          <span><kbd>1–4</kbd> spot · <kbd>P</kbd> pause · <kbd>M</kbd> sound</span>
+        </div>
+        <button id="btn-start" class="primary" type="button">Start Day 1 at dawn</button>
+        <p class="fineprint">Twelve species live in this lake. The journal keeps count.</p>
+      </div>
+    </div>
+
+    <div id="overlay-catch" class="overlay hidden">
+      <div class="panel catch-panel">
+        <p class="kicker" id="catch-kicker">Landed · into the creel</p>
+        <h2 id="catch-name">Emberfin</h2>
+        <canvas id="catch-fish" width="300" height="110"></canvas>
+        <div class="catch-numbers">
+          <div><label>Weight</label><strong id="catch-weight">1.24 kg</strong></div>
+          <div><label>Length</label><strong id="catch-length">38 cm</strong></div>
+          <div><label>Dock price</label><strong id="catch-price">26 coins</strong></div>
+        </div>
+        <p id="catch-note" class="catch-note">A clean fight, kept in the safe band.</p>
+        <div id="catch-stamp" class="stamp hidden">NEW SPECIES<br>entered in journal</div>
+        <button id="btn-catch-ok" class="primary" type="button">Back to the dock</button>
+      </div>
+    </div>
+
+    <div id="overlay-ledger" class="overlay hidden">
+      <div class="panel ledger-panel" role="dialog" aria-label="Ledger and dock shop">
+        <div class="ledger-head">
+          <div>
+            <p class="kicker dark">Dock shop · day book</p>
+            <h2 id="ledger-title">The Ledger — Day 1</h2>
+          </div>
+          <div class="ledger-coins"><label>Coins</label><strong id="ledger-coins">60</strong></div>
+        </div>
+        <div class="ledger-cols">
+          <div class="ledger-book">
+            <h3>Today's catch</h3>
+            <table id="ledger-table">
+              <thead><tr><th>#</th><th>Species</th><th>Weight</th><th>Price</th></tr></thead>
+              <tbody id="ledger-rows"></tbody>
+              <tfoot><tr><td colspan="2">Day total</td><td id="ledger-weight">0 kg</td><td id="ledger-total">0</td></tr></tfoot>
+            </table>
+            <p id="ledger-best" class="ledger-best">Best fish: —</p>
+            <button id="btn-sell" class="primary" type="button">Sell the creel</button>
+            <h3 class="journal-title">Species journal <span id="journal-count">0 / 12</span></h3>
+            <div id="journal-grid"></div>
+          </div>
+          <div class="ledger-shop">
+            <h3>Gear &amp; water</h3>
+            <div id="shop-list"></div>
+          </div>
+        </div>
+        <div class="ledger-actions">
+          <button id="btn-ledger-close" class="ghost-dark" type="button">Back to fishing (L)</button>
+          <button id="btn-next-day" class="primary" type="button">Close the day → next dawn</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="panel small-panel">
+        <p class="kicker">Paused</p>
+        <h2>The lake waits.</h2>
+        <p class="lede">The clock is stopped. The fish are patient.</p>
+        <button id="btn-resume" class="primary" type="button">Resume (P)</button>
+        <button id="btn-restart-day" class="ghost" type="button">Restart this day</button>
+      </div>
+    </div>
+
+    <div id="overlay-dayend" class="overlay hidden">
+      <div class="panel small-panel">
+        <p class="kicker">Dusk · last light</p>
+        <h2 id="dayend-title">Day 1 is written down.</h2>
+        <div class="catch-numbers">
+          <div><label>Fish landed</label><strong id="dayend-fish">0</strong></div>
+          <div><label>Day value</label><strong id="dayend-value">0</strong></div>
+          <div><label>Best day</label><strong id="dayend-best">0</strong></div>
+        </div>
+        <p class="lede">Sell the creel, mend the gear, and sleep. Dawn comes early.</p>
+        <button id="btn-dayend-ledger" class="primary" type="button">Open the ledger</button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="rail" aria-label="Day book">
+    <header>
+      <p class="rail-kicker">First Light Ledger</p>
+      <div class="rail-day"><span id="hud-day">Day 1</span><span id="hud-clock">05:30</span></div>
+      <p class="rail-spot"><span id="hud-spot">Reed Shallows</span> · <span id="hud-weather">calm</span> · depth <span id="hud-depth">2 m</span></p>
+    </header>
+
+    <div class="hud-grid">
+      <div class="stat"><label>Coins</label><strong id="hud-coins">60</strong></div>
+      <div class="stat"><label>Creel</label><strong id="hud-creel">0 / 10</strong></div>
+      <div class="stat"><label>Day value</label><strong id="hud-value">0</strong></div>
+      <div class="stat"><label>Journal</label><strong id="hud-journal">0 / 12</strong></div>
+    </div>
+
+    <section id="meter-box">
+      <div class="meter-head"><span id="meter-label">Cast power</span><strong id="meter-value">ready</strong></div>
+      <div id="meter-track">
+        <div id="meter-safe"></div>
+        <div id="meter-danger"></div>
+        <div id="meter-fill"></div>
+        <div id="meter-needle"></div>
+      </div>
+      <div class="meter-scale"><span id="meter-left">short</span><span id="meter-mid">sweet spot</span><span id="meter-right">too far</span></div>
+      <p id="fight-line">Distance to net: <strong id="hud-distance">—</strong> · fish stamina <strong id="hud-stamina">—</strong></p>
+    </section>
+
+    <section id="creel-box">
+      <h3>Creel — counted catch</h3>
+      <ul id="creel-list"><li class="empty">Empty. The first cast is waiting.</li></ul>
+    </section>
+
+    <nav id="rail-buttons">
+      <button id="btn-ledger" type="button">Ledger &amp; shop <kbd>L</kbd></button>
+      <button id="btn-spot" type="button">Next spot <kbd>1–4</kbd></button>
+      <button id="btn-pause" type="button">Pause <kbd>P</kbd></button>
+      <button id="btn-sound" type="button">Sound on <kbd>M</kbd></button>
+    </nav>
+    <div id="spot-dots" aria-label="Spots"></div>
+  </aside>
+
+  <footer id="hint-bar">
+    <span id="hint">Hold Space to charge the cast. Release in the amber band.</span>
+    <span id="hint-keys">Space cast / hook / reel · A/D aim · L ledger · P pause · M mute</span>
+  </footer>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
